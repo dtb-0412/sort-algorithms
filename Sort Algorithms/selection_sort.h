@@ -6,16 +6,18 @@ constexpr int STL_SELECTION_CUTOFF = 32;
 
 #include<algorithm>
 
-#include"type_traits.hpp"
-
 using std::swap;
 
-template<typename RandIt, typename Compare = std::less<>,
-	std::enable_if_t<traits::IsRandomIter<RandIt>, bool> = true>
-void selectionSort(RandIt first, RandIt last, Compare comp = Compare{}) {
+template<class It, class Comp>
+inline void _selection_sort(It first, It last, Comp comp) {
+	if (first == last) {
+		return;
+	}
+
+	const auto count = std::ranges::distance(first, last);
 #if defined(STL_SELECTION_SORT)
 	// Selection sort using STL functions for large ranges
-	if (STL_SELECTION_CUTOFF < last - first) {
+	if (STL_SELECTION_CUTOFF < count) {
 		for (; first != last; ++first) {
 			const auto minIter = std::min_element(first, last, comp);
 			swap(*first, *minIter);
@@ -23,24 +25,38 @@ void selectionSort(RandIt first, RandIt last, Compare comp = Compare{}) {
 		return;
 	}
 #endif // STL_SELECTION_SORT
-	for (RandIt i = first, j = last - 1; i < j; ++i, --j) {
-		RandIt minIt = i, maxIt = i;
-		for (RandIt k = i; k <= j; ++k) {
-			const auto val = *k;
-			if (comp(*maxIt, val)) {
-				maxIt = k;
+	auto i = first;
+	auto j = std::ranges::prev(last);
+	for (auto k = count / 2; k > 0; --k) {
+		auto minIter = i, maxIter = j;
+
+		const auto end = std::ranges::next(j);
+		for (auto begin = i; begin != end; ++begin) {
+			const auto key = *begin;
+			if (static_cast<bool>(comp(*maxIter, key))) {
+				maxIter = begin;
 				continue;
 			}
 
-			if (comp(val, *minIt)) {
-				minIt = k;
+			if (static_cast<bool>(comp(key, *minIter))) {
+				minIter = begin;
 				continue;
 			}
+
+			const auto maxKey = *maxIter;
+			swap(*i, *minIter);
+			swap(*j, *minIter == maxKey ? *minIter : *maxIter);
 		}
-
-		const auto maxVal = *maxIt;
-		swap(*i, *minIt);
-		swap(*j, (*minIt == maxVal ? *minIt : *maxIt));
 	}
+}
+
+template<std::bidirectional_iterator It, class Comp>
+inline void selection_sort(It first, It last, Comp comp) {
+	_selection_sort(std::move(first), std::move(last), comp);
+}
+
+template<std::bidirectional_iterator It>
+inline void selection_sort(It first, It last) {
+	_selection_sort(std::move(first), std::move(last), std::less<>{});
 }
 #endif // SELECTION_SORT_H

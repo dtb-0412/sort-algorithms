@@ -2,25 +2,42 @@
 #ifndef INSERTION_SORT_H
 #define INSERTION_SORT_H
 
-#include<algorithm>
+constexpr int INSERTION_SORT_CUTOFF = 16;
 
-#include"type_traits.hpp"
+#include<algorithm>
 
 using std::swap;
 
-template<typename RandIt, typename Compare = std::less<>,
-	std::enable_if_t<traits::IsRandomIter<RandIt>, bool> = true>
-void insertionSort(RandIt first, RandIt last, Compare comp = Compare{}) {
-	for (RandIt i = first + 1; i < last; ++i) {
-		const auto key = *i;
-		for (RandIt j = i - 1;; --j) {
-			if (j < first || comp(*j, key)) {
-				*(j + 1) = key;
+template<class It, class Comp>
+inline void _insertion_sort(It first, It last, Comp comp) {
+	if (first == last) {
+		return;
+	}
+
+	for (auto i = std::ranges::next(first); i != last; ++i) {
+		const auto key = std::move(*i);
+		
+		auto j = i;
+		while (j != first) {
+			auto prev = std::ranges::prev(j);
+			if (static_cast<bool>(comp(*prev, key))) {
 				break;
 			}
 
-			*(j + 1) = *j;
+			*j = std::move(*prev);
+			j = prev;
 		}
+		*j = std::move(key);
 	}
+}
+
+template<std::bidirectional_iterator It, class Comp>
+inline void insertion_sort(It first, It last, Comp comp) {
+	_insertion_sort(std::move(first), std::move(last), comp);
+}
+
+template<std::bidirectional_iterator It>
+inline void insertion_sort(It first, It last) {
+	_insertion_sort(std::move(first), std::move(last), std::less<>{});
 }
 #endif // INSERTION_SORT_H

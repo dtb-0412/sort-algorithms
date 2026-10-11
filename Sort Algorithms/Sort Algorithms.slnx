@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="Sort Algorithms.vcxproj" />
+  <Project Path="Sort Algorithms.vcxproj" Id="b6aa03e5-7f16-451c-96ef-cc114ac789bc" />
 </Solution>

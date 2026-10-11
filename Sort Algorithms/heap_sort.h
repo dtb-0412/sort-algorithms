@@ -4,15 +4,13 @@
 
 #include<algorithm>
 
-#include"type_traits.hpp"
-
 using std::swap;
 
-template<typename RandIt, typename Compare>
-void _heapify(RandIt first, std::size_t count, std::size_t pos, Compare comp) {
-	std::size_t root = pos;
-	for (std::size_t begin = 2 * pos + 1, end = std::min(begin + 2, count); begin < end; ++begin) {
-		if (comp(first[root], first[begin])) {
+template<class It, class Comp>
+inline void _heapify(It first, std::size_t count, std::size_t pos, Comp comp) {
+	auto root = pos;
+	for (auto begin = 2 * pos + 1, end = std::min(begin + 2, count); begin < end; ++begin) {
+		if (static_cast<bool>(comp(first[root], first[begin]))) {
 			root = begin;
 		}
 	}
@@ -23,12 +21,11 @@ void _heapify(RandIt first, std::size_t count, std::size_t pos, Compare comp) {
 	}
 }
 
-template<typename RandIt, typename Compare = std::less<>,
-	std::enable_if_t<traits::IsRandomIter<RandIt>, bool> = true>
-void heapSort(RandIt first, RandIt last, Compare comp = Compare{}) {
+template<class It, class Comp>
+inline void _heap_sort(It first, It last, Comp comp) {
 	// Build heap
-	std::size_t count = last - first;
-	for (std::size_t pos = count / 2 - 1;; --pos) { // pos >= 0
+	auto count = static_cast<std::size_t>(last - first);
+	for (auto pos = static_cast<std::size_t>(count / 2 - 1);; --pos) { // pos >= 0
 		_heapify(first, count, pos, comp);
 
 		if (pos == 0) {
@@ -40,5 +37,15 @@ void heapSort(RandIt first, RandIt last, Compare comp = Compare{}) {
 		swap(*first, first[count]);
 		_heapify(first, count, 0, comp);
 	}
+}
+
+template<std::random_access_iterator It, class Comp>
+inline void heap_sort(It first, It last, Comp comp) {
+	_heap_sort(std::move(first), std::move(last), comp);
+}
+
+template<std::random_access_iterator It>
+inline void heap_sort(It first, It last) {
+	_heap_sort(std::move(first), std::move(last), std::less<>{});
 }
 #endif // HEAP_SORT_H

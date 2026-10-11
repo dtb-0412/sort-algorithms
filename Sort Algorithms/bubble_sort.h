@@ -4,18 +4,16 @@
 
 #include<algorithm>
 
-#include"type_traits.hpp"
-
 using std::swap;
 
-template<typename RandIt, typename Compare = std::less<>,
-	std::enable_if_t<traits::IsRandomIter<RandIt>, bool> = true>
-void bubbleSort(RandIt first, RandIt last, Compare comp = Compare{}) {
-	for (RandIt i = first; i < last; ++i) {
+template<class It, class Comp>
+inline void _bubble_sort(It first, It last, Comp comp) {
+	for (auto i = first; i < last; ++i) {
 		bool isSwapped = false;
-		const RandIt end = first + (last - i - 1);
-		for (RandIt begin = first; begin < end; ++begin) {
-			if (comp(*(begin + 1), *begin)) {
+
+		const auto end = first + (last - i - 1);
+		for (auto begin = first; begin < end; ++begin) {
+			if (static_cast<bool>(comp(*(begin + 1), *begin))) {
 				swap(*(begin + 1), *begin);
 				isSwapped = true;
 			}
@@ -23,5 +21,15 @@ void bubbleSort(RandIt first, RandIt last, Compare comp = Compare{}) {
 
 		if (!isSwapped) break;
 	}
+}
+
+template<std::random_access_iterator It, class Comp>
+inline void bubble_sort(It first, It last, Comp comp) {
+	_bubble_sort(std::move(first), std::move(last), comp);
+}
+
+template<std::random_access_iterator It>
+inline void bubble_sort(It first, It last) {
+	_bubble_sort(std::move(first), std::move(last), std::less<>{});
 }
 #endif // BUBBLE_SORT_H
