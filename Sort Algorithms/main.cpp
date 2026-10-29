@@ -23,8 +23,6 @@
 #include"random.hpp"
 #include"utility.hpp"
 
-using namespace std;
-
 enum SORT_ALGORITHMS {
 	BUBBLE_SORT,
 	INSERTION_SORT,
@@ -35,14 +33,13 @@ enum SORT_ALGORITHMS {
 };
 
 template<class Cont, class TimeUnit, std::size_t _size>
-void benchmark(initializer_list<SORT_ALGORITHMS> algorithms, random::RandomGenerator<>& rng) {
+void benchmark(std::initializer_list<SORT_ALGORITHMS> algorithms, random::RandomGenerator<>& rng) {
 	// Generate benchmark data
 	std::vector<typename Cont::value_type> data(_size);
 	rng.randomize(data.begin(), data.end());
 	
 	// Sort with std::sort() for benchmark
 	Cont stlData(data);
-
 	const auto stlTime = util::timing<TimeUnit>([&]() {
 		std::sort(stlData.begin(), stlData.end());
 	});
@@ -127,8 +124,6 @@ int main() {
 		QUICK_SORT,
 		MERGE_SORT
 	}, rng);
-
-	std::ranges::reverse_copy
 
 	std::cout << "\nPress any key to continue...";
 	std::cin.get();

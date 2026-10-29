@@ -17,7 +17,7 @@ inline void _selection_sort(It first, It last, Comp comp) {
 	const auto count = std::ranges::distance(first, last);
 #if defined(STL_SELECTION_SORT)
 	// Selection sort using STL functions for large ranges
-	if (STL_SELECTION_CUTOFF < count) {
+	if (count > STL_SELECTION_CUTOFF) {
 		for (; first != last; ++first) {
 			const auto minIter = std::min_element(first, last, comp);
 			swap(*first, *minIter);
